@@ -1428,6 +1428,11 @@ class MainActivity : ComponentActivity() {
 
                     HomeUpdatePrompt(currentRoute = currentRoute)
 
+                    // on Sundays: the Weekly Wrap card pack is ready
+                    com.mochyy.mochymusic.ui.screens.weeklywrap.WeeklyWrapPromoHost(
+                        enabled = playerConnection != null && themeSettled && !choosingProfile,
+                    )
+
                     // holding the id card on the Mochy page opens this, the card flies into it
                     com.mochyy.mochymusic.ui.screens.profiles.ProfileSheetHost(profileSheet)
 

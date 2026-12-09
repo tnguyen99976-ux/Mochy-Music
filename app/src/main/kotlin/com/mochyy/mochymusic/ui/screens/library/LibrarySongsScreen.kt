@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -136,6 +137,37 @@ fun LibrarySongsScreen(
         )
     }
 
+    var showRandomGame by remember { mutableStateOf(false) }
+    if (showRandomGame && songs.isNotEmpty()) {
+        MusicGamesDialog(
+            songs = songs,
+            onPlayClip = { clip, positionMs ->
+                // the listening game: the song starts a third of the way in, the title stays hidden in the dialog
+                playerConnection.playQueue(
+                    ListQueue(
+                        title = title,
+                        items = listOf(clip.toMediaItem()),
+                        startIndex = 0,
+                        position = positionMs,
+                    ),
+                )
+            },
+            onPlay = { winner ->
+                showRandomGame = false
+                // the winner plays first, the rest of the library follows shuffled
+                val rest = songs.filter { it.id != winner.id }.shuffled()
+                playerConnection.playQueue(
+                    ListQueue(
+                        title = title,
+                        items = (listOf(winner) + rest).map { it.toMediaItem() },
+                        startIndex = 0,
+                    ),
+                )
+            },
+            onDismiss = { showRandomGame = false },
+        )
+    }
+
     GeneratedPlaylistPage(
         title = title,
         coverUrl = songs.firstOrNull { !it.song.thumbnailUrl.isNullOrEmpty() }?.song?.thumbnailUrl,
@@ -158,6 +190,20 @@ fun LibrarySongsScreen(
         onBackClick = { navController.navigateUp() },
         onBackLongClick = { navController.backToMain() },
         overlay = {
+            if (songs.isNotEmpty()) {
+                androidx.compose.material3.SmallFloatingActionButton(
+                    onClick = { showRandomGame = true },
+                    modifier = Modifier
+                        .align(androidx.compose.ui.Alignment.BottomStart)
+                        .padding(LocalPlayerAwareWindowInsets.current.only(WindowInsetsSides.Bottom).asPaddingValues())
+                        .padding(16.dp),
+                ) {
+                    androidx.compose.material3.Icon(
+                        painter = androidx.compose.ui.res.painterResource(R.drawable.random),
+                        contentDescription = stringResource(R.string.games_title),
+                    )
+                }
+            }
             val shown = layout
             if (shown != null && shown.sections.size > 1 && query.text.isBlank()) {
                 LibraryIndexRail(

@@ -76,6 +76,8 @@ import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import coil3.compose.AsyncImage
 import com.mochyy.mochymusic.LocalDatabase
+import com.mochyy.mochymusic.ui.screens.weeklywrap.WeeklyWrapDialog
+import com.mochyy.mochymusic.ui.screens.weeklywrap.WeeklyWrapShelfDialog
 import com.mochyy.mochymusic.R
 import com.mochyy.mochymusic.constants.ProfilePicUriKey
 import com.mochyy.mochymusic.ui.component.BlurDirection
@@ -120,6 +122,8 @@ fun StatsScreen(navController: NavController) {
     val sheets = LocalBottomSheetPageState.current
     val (profilePicUri) = rememberPreference(ProfilePicUriKey, "")
     val today = remember { LocalDate.now() }
+    var showWeeklyWrap by remember { mutableStateOf(false) }
+    var showWeeklyShelf by remember { mutableStateOf(false) }
 
     var kind by rememberSaveable { mutableStateOf(StatsRange.Kind.Month) }
     var year by rememberSaveable { mutableStateOf(today.year) }
@@ -203,6 +207,9 @@ fun StatsScreen(navController: NavController) {
             }
     }
 
+    if (showWeeklyWrap) WeeklyWrapDialog(onDismiss = { showWeeklyWrap = false })
+    if (showWeeklyShelf) WeeklyWrapShelfDialog(onDismiss = { showWeeklyShelf = false })
+
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         Box(modifier = Modifier.fillMaxSize().glassRoot(glassState, isActive = { collapse > 0f })) {
             LazyColumn(
@@ -243,6 +250,41 @@ fun StatsScreen(navController: NavController) {
                             if (p.kind == StatsRange.Kind.Month) month = p.month
                         },
                     )
+                }
+                item(key = "weeklyWrap") {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        modifier = Modifier.padding(start = PagePadding, top = 4.dp),
+                    ) {
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier =
+                                Modifier
+                                    .clip(CircleShape)
+                                    .background(ChipBg)
+                                    .clickable { showWeeklyWrap = true }
+                                    .padding(horizontal = 14.dp, vertical = 7.dp),
+                        ) {
+                            Text(
+                                stringResource(R.string.weekly_wrap_title),
+                                style = statsText(13f, FontWeight.SemiBold, tracking = 0f),
+                            )
+                        }
+                        Row(
+                            verticalAlignment = Alignment.CenterVertically,
+                            modifier =
+                                Modifier
+                                    .clip(CircleShape)
+                                    .background(ChipBg)
+                                    .clickable { showWeeklyShelf = true }
+                                    .padding(horizontal = 14.dp, vertical = 7.dp),
+                        ) {
+                            Text(
+                                stringResource(R.string.weekly_wrap_collection),
+                                style = statsText(13f, FontWeight.SemiBold, tracking = 0f),
+                            )
+                        }
+                    }
                 }
                 item(key = "expandAll") {
                     Row(

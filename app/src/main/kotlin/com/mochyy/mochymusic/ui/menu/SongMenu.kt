@@ -357,6 +357,26 @@ fun SongMenu(
                             com.mochyy.mochymusic.ui.player.share.song.SongShare.open(song.toMediaMetadata())
                         }
                     ),
+                    // fork feature: saves the song's music video (picture + sound) as an mp4 in Movies/Mochy
+                    if (!song.song.isLocal) Material3MenuItemData(
+                        title = { Text(text = stringResource(R.string.download_music_video)) },
+                        icon = {
+                            Icon(
+                                painter = painterResource(R.drawable.download),
+                                contentDescription = null,
+                            )
+                        },
+                        onClick = {
+                            onDismiss()
+                            com.mochyy.mochymusic.playback.MusicVideoDownloader.start(
+                                context = context,
+                                songId = song.id,
+                                title = song.song.title,
+                                artist = song.artists.joinToString(", ") { it.name },
+                                isVideoSong = song.song.isVideo,
+                            )
+                        }
+                    ) else null,
                     if (song.song.albumId != null) {
                         Material3MenuItemData(
                             title = { Text(text = stringResource(R.string.view_album)) },
